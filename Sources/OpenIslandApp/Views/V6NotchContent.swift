@@ -53,7 +53,7 @@ enum FocusEars {
             return .focusSummary(
                 running: live.filter { $0.group == .running }.count,
                 waiting: live.filter { $0.group == .waiting }.count,
-                done: live.filter { $0.group == .review }.count
+                done: live.filter { SessionStatusKind.of($0.group) == .yourTurn }.count
             )
         }
         guard let progress = live.first?.progress, progress.total > 0 else { return nil }

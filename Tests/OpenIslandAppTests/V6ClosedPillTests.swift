@@ -83,9 +83,10 @@ struct V6ClosedPillTests {
             hubRow("a", .running),
             hubRow("b", .waiting),
             hubRow("c", .review),
+            hubRow("e", .idle),
             hubRow("d", .parked),
         ]
-        #expect(FocusEars.leftSlot(rows: rows) == .focusSummary(running: 1, waiting: 1, done: 1))
+        #expect(FocusEars.leftSlot(rows: rows) == .focusSummary(running: 1, waiting: 1, done: 2))
     }
 
     @Test
