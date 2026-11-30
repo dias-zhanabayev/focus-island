@@ -515,10 +515,10 @@ struct FocusCoordinatorCardTests {
             return
         }
         #expect(triggering == "s3")
-        #expect(presented == 1)
+        #expect(presented == 0)
         c.perform(.dismiss, now: t0.addingTimeInterval(21))
         #expect(c.card == .returned(sessionID: "s2"))
-        #expect(presented == 1)
+        #expect(presented == 0)
     }
 
     @Test

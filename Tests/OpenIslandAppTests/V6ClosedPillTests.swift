@@ -90,6 +90,12 @@ struct V6ClosedPillTests {
     }
 
     @Test
+    func leftSlotSummaryForSingleLiveWithoutPlan() {
+        #expect(FocusEars.leftSlot(rows: [hubRow("a", .running)]) == .focusSummary(running: 1, waiting: 0, done: 0))
+        #expect(FocusEars.leftSlot(rows: [hubRow("a", .review)]) == .focusSummary(running: 0, waiting: 0, done: 1))
+    }
+
+    @Test
     func leftSlotProgressForSingleLive() {
         let progress = PlanProgress(completed: 2, total: 7, currentTitle: "x")
         let rows = [hubRow("a", .running, progress: progress), hubRow("p", .parked)]
@@ -99,9 +105,8 @@ struct V6ClosedPillTests {
     }
 
     @Test
-    func leftSlotNilWithoutPlanOrSessions() {
+    func leftSlotNilWithoutLiveSessions() {
         #expect(FocusEars.leftSlot(rows: []) == nil)
-        #expect(FocusEars.leftSlot(rows: [hubRow("a", .running)]) == nil)
         #expect(FocusEars.leftSlot(rows: [hubRow("a", .parked), hubRow("b", .parked)]) == nil)
     }
 

@@ -2429,7 +2429,7 @@ final class FocusCoordinator {
     private func presentNextAction(for triggering: String, now: Date) -> Bool {
         guard canPresent(.nextAction(triggeringSessionID: triggering, eventID: nil)) else { return false }
         let eventID = try? nextActionLog.shown(kind: "nextAction", at: now)
-        return present(.nextAction(triggeringSessionID: triggering, eventID: eventID), now: now)
+        return present(.nextAction(triggeringSessionID: triggering, eventID: eventID), now: now, showsOverlay: false)
     }
 
     private func refreshAlternatives(triggering: String) {

@@ -49,14 +49,13 @@ indirect enum IslandLeftSlotContent: Equatable {
 enum FocusEars {
     nonisolated static func leftSlot(rows: [HubRow]) -> IslandLeftSlotContent? {
         let live = rows.filter { !$0.group.isSettled }
-        if live.count >= 2 {
-            return .focusSummary(
-                running: live.filter { $0.group == .running }.count,
-                waiting: live.filter { $0.group == .waiting }.count,
-                done: live.filter { SessionStatusKind.of($0.group) == .yourTurn }.count
-            )
-        }
-        guard let progress = live.first?.progress, progress.total > 0 else { return nil }
+        let summary = IslandLeftSlotContent.focusSummary(
+            running: live.filter { $0.group == .running }.count,
+            waiting: live.filter { $0.group == .waiting }.count,
+            done: live.filter { SessionStatusKind.of($0.group) == .yourTurn }.count
+        )
+        if live.count >= 2 { return summary }
+        guard let progress = live.first?.progress, progress.total > 0 else { return live.isEmpty ? nil : summary }
         let step = min(progress.total, progress.completed + 1)
         return .progress("шаг \(step)/\(progress.total)")
     }
@@ -363,13 +362,8 @@ struct V6LeftSlotView: View {
                         .foregroundStyle(FocusStyle.waitingText)
                 }
                 if done > 0 {
-                    Circle()
-                        .fill(FocusStyle.link)
-                        .frame(width: 6, height: 6)
+                    YourTurnBadge(count: done)
                         .padding(.leading, 4)
-                    Text(FocusEars.yourTurnText(done))
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(FocusStyle.link)
                 }
             }
             .lineLimit(1)
@@ -427,6 +421,45 @@ struct V6LeftSlotView: View {
                 width += 14 + CGFloat(FocusEars.yourTurnText(done).count) * 6.5
             }
             return min(V6RightSlotView.alertMaxWidth, width)
+        }
+    }
+}
+
+struct YourTurnBadge: View {
+    let count: Int
+    @State private var dimmed = false
+    @State private var pulseTask: Task<Void, Never>?
+
+    static let pulseDuration: Duration = .seconds(3)
+    static let pulseStep: Duration = .milliseconds(350)
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(FocusStyle.link)
+                .frame(width: 6, height: 6)
+            Text(FocusEars.yourTurnText(count))
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(FocusStyle.link)
+        }
+        .opacity(dimmed ? 0.25 : 1)
+        .onChange(of: count) { old, new in
+            guard new > old else { return }
+            pulse()
+        }
+        .onDisappear { pulseTask?.cancel() }
+    }
+
+    private func pulse() {
+        pulseTask?.cancel()
+        pulseTask = Task { @MainActor in
+            let clock = ContinuousClock()
+            let end = clock.now + Self.pulseDuration
+            while clock.now < end, !Task.isCancelled {
+                withAnimation(.easeInOut(duration: 0.3)) { dimmed.toggle() }
+                try? await Task.sleep(for: Self.pulseStep)
+            }
+            withAnimation(.easeInOut(duration: 0.3)) { dimmed = false }
         }
     }
 }

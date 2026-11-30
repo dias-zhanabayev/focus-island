@@ -230,7 +230,7 @@ struct FocusCoordinatorTests {
         }
         #expect(!sameProject)
         #expect(coordinator.board.task(id: taskID)?.title == "Следующее")
-        #expect(presented == 1)
+        #expect(presented == 0)
     }
 
     @Test
@@ -401,7 +401,7 @@ struct FocusCoordinatorTests {
         coordinator.frontmostDidChange(FrontmostSample(bundleID: "ru.keepcoder.Telegram", url: nil, at: t0.addingTimeInterval(16)))
         coordinator.frontmostDidChange(FrontmostSample(bundleID: "ru.keepcoder.Telegram", url: nil, at: t0.addingTimeInterval(40)))
         #expect(coordinator.card == .nudge)
-        #expect(presented == 2)
+        #expect(presented == 1)
     }
 
     @Test
