@@ -39,10 +39,10 @@ public struct FocusSettings: Codable, Equatable, Sendable {
     public static let pomodoroBreakRange = 1...30
     public static let pomodoroCycleRange = 2...8
 
-    public var nextActionEnabled = true
-    public var nextActionDelay: TimeInterval = 15
+    public var nextActionEnabled = false
+    public var nextActionDelay: TimeInterval = 60
     public var distractionEnabled = true
-    public var distractionThreshold: TimeInterval = 20
+    public var distractionThreshold: TimeInterval = 300
     public var stopList: StopList = .default
     public var resumeTerminal: ResumeTerminal = .terminal
     public var boardHotKey: BoardHotKey = .optionCommandB
@@ -55,9 +55,9 @@ public struct FocusSettings: Codable, Equatable, Sendable {
     public var pomodoroFocusMinutes: Int = 50
     public var pomodoroBreakMinutes: Int = 10
     public var pomodoroCycle: Int = 4
-    public var musicEnabled = false
+    public var musicEnabled = true
     public var musicGenre: MusicGenre = .chill
-    public var musicVolume: Double = 0.5
+    public var musicVolume: Double = 0.1
     private var timerDefaultsVersion = Self.currentTimerDefaultsVersion
 
     private static let currentTimerDefaultsVersion = 2

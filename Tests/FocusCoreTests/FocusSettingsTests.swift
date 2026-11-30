@@ -6,8 +6,9 @@ struct FocusSettingsTests {
     @Test
     func defaultsMatchSpec() {
         let settings = FocusSettings()
-        #expect(settings.nextActionDelay == 15)
-        #expect(settings.distractionThreshold == 20)
+        #expect(!settings.nextActionEnabled)
+        #expect(settings.nextActionDelay == 60)
+        #expect(settings.distractionThreshold == 300)
         #expect(settings.stopList == .default)
         #expect(settings.resumeTerminal == .terminal)
         #expect(settings.boardHotKey == .optionCommandB)

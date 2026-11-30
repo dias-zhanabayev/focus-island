@@ -15,7 +15,7 @@ struct FocusCoordinatorNudgeTests {
     func make() throws -> FocusCoordinator {
         let coordinator = FocusCoordinator(
             store: try FocusStore.inMemory(),
-            defaults: UserDefaults(suiteName: "focus-nudge-\(UUID().uuidString)")!,
+            defaults: UserDefaults.focusTest("focus-nudge"),
             launcher: RecordingLauncher(),
             promptSender: RecordingPromptSender(result: .sent),
             gitDiff: StubGitDiff(files: []),

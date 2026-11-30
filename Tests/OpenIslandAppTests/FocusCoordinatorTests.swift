@@ -122,7 +122,7 @@ struct FocusCoordinatorTests {
     func makeCoordinator() throws -> (FocusCoordinator, FocusStore, RecordingLauncher) {
         let store = try FocusStore.inMemory()
         let launcher = RecordingLauncher()
-        let defaults = UserDefaults(suiteName: "focus-coord-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-coord")
         let coordinator = FocusCoordinator(store: store, defaults: defaults, launcher: launcher, gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         coordinator.settings.autoBindNewSessions = false
         return (coordinator, store, launcher)
@@ -250,7 +250,7 @@ struct FocusCoordinatorTests {
     @Test
     func startTaskLaunchFailureClosesCardWithoutReaction() throws {
         let store = try FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-coord-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-coord")
         let thrower = ThrowingLauncher(error: TerminalLaunchError.scriptFailed("test error"))
         let coordinator = FocusCoordinator(store: store, defaults: defaults, launcher: thrower, gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         coordinator.settings.autoBindNewSessions = false

@@ -22,7 +22,7 @@ struct FocusCoordinatorTriggerTests {
 
     func make(initial: [AgentSession] = [], dayStart: Bool = false, defaults: UserDefaults? = nil) throws -> Harness {
         let store = try FocusStore.inMemory()
-        let defaults = defaults ?? UserDefaults(suiteName: "focus-trigger-\(UUID().uuidString)")!
+        let defaults = defaults ?? UserDefaults.focusTest("focus-trigger")
         let launcher = RecordingLauncher()
         let coordinator = FocusCoordinator(store: store, defaults: defaults, launcher: launcher, promptSender: RecordingPromptSender(result: .unsupported), gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         coordinator.settings.autoBindNewSessions = false

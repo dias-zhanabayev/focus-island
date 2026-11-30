@@ -34,7 +34,7 @@ struct FocusSessionLabelTests {
     @Test
     func pickerShowsLateClaudeTitleAndStatus() async throws {
         let store = try FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-labels-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-labels")
         let c = FocusCoordinator(store: store, defaults: defaults, launcher: RecordingLauncher(), promptSender: RecordingPromptSender(result: .unsupported), gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         c.settings.autoBindNewSessions = false
         c.settings.dayStartEnabled = false
@@ -75,7 +75,7 @@ struct FocusSessionLabelTests {
 
     func makeCoordinator(priors: [String: [String]]) throws -> FocusCoordinator {
         let store = try FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-continuation-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-continuation")
         let c = FocusCoordinator(store: store, defaults: defaults, launcher: RecordingLauncher(), promptSender: RecordingPromptSender(result: .unsupported), gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         c.settings.autoBindNewSessions = false
         c.settings.dayStartEnabled = false

@@ -22,7 +22,7 @@ struct FocusCoordinatorPomodoroTests {
 
     func make(start: Bool = true, store: FocusStore? = nil, initial: [AgentSession] = []) throws -> Harness {
         let store = try store ?? FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-pomodoro-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-pomodoro")
         let coordinator = FocusCoordinator(store: store, defaults: defaults, launcher: RecordingLauncher(), promptSender: RecordingPromptSender(result: .unsupported), gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         coordinator.settings.autoBindNewSessions = false
         coordinator.settings.dayStartEnabled = false
@@ -817,7 +817,7 @@ struct FocusCoordinatorPomodoroTests {
         let taskModel = try BoardService(store: store).createTask(title: "A", column: .inProgress)
         let late = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 10, hour: 0, minute: 30))!
         try PomodoroStore(store: store).start(taskID: taskModel.id, phase: .focus, plannedSeconds: 3600, now: late.addingTimeInterval(-3600 * 2))
-        let defaults = UserDefaults(suiteName: "focus-pomodoro-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-pomodoro")
         let c = FocusCoordinator(store: store, defaults: defaults, launcher: RecordingLauncher(), gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         c.settings.autoBindNewSessions = false
         c.settings.dayStartEnabled = false

@@ -10,7 +10,7 @@ struct FocusFirstTaskTests {
 
     func make() throws -> FocusCoordinator {
         let store = try FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-first-task-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-first-task")
         let coordinator = FocusCoordinator(store: store, defaults: defaults, launcher: RecordingLauncher(), promptSender: RecordingPromptSender(result: .unsupported), gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         coordinator.settings.autoBindNewSessions = false
         coordinator.settings.dayStartEnabled = false
@@ -283,7 +283,7 @@ struct FocusFirstTaskTests {
     @Test
     func taskInFocusSurvivesRelaunch() throws {
         let store = try FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-relaunch-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-relaunch")
         func launch() -> FocusCoordinator {
             let c = FocusCoordinator(store: store, defaults: defaults, launcher: RecordingLauncher(), promptSender: RecordingPromptSender(result: .unsupported), gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
             c.settings.autoBindNewSessions = false

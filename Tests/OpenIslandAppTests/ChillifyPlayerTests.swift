@@ -11,6 +11,7 @@ struct ChillifyPlayerTests {
     @Test
     func musicPlaysOnlyDuringRunningFocus() {
         var settings = FocusSettings()
+        settings.musicEnabled = false
         #expect(!FocusCoordinator.musicShouldPlay(settings: settings, pomodoro: snapshot(.focus)))
         settings.musicEnabled = true
         #expect(FocusCoordinator.musicShouldPlay(settings: settings, pomodoro: snapshot(.focus)))
@@ -38,11 +39,11 @@ struct ChillifyPlayerTests {
     }
 
     @Test
-    func musicSettingsDefaultOffChillHalfVolume() throws {
+    func musicSettingsDefaultOnChillQuietVolume() throws {
         let settings = FocusSettings()
-        #expect(!settings.musicEnabled)
+        #expect(settings.musicEnabled)
         #expect(settings.musicGenre == .chill)
-        #expect(settings.musicVolume == 0.5)
+        #expect(settings.musicVolume == 0.1)
         let decoded = try JSONDecoder().decode(FocusSettings.self, from: Data(#"{"musicEnabled":true,"musicGenre":"unknown","musicVolume":3}"#.utf8))
         #expect(decoded.musicEnabled)
         #expect(decoded.musicGenre == .chill)

@@ -92,7 +92,7 @@ struct FocusCoordinatorCardTests {
 
     func make(sendResult: PromptSendResult = .sent, files: [ChangedFile] = []) throws -> Harness {
         let store = try FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-card-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-card")
         let sender = RecordingPromptSender(result: sendResult)
         let diff = StubGitDiff(files: files)
         let clipboard = ClipboardBox()
@@ -617,7 +617,7 @@ struct FocusCoordinatorCardTests {
     @Test
     func reEnqueuedSameTextDuringSendIsMarkedSent() async throws {
         let store = try FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-card-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-card")
         let sender = GatedPromptSender()
         let c = FocusCoordinator(store: store, defaults: defaults, launcher: RecordingLauncher(), promptSender: sender, gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         c.settings.autoBindNewSessions = false
@@ -665,7 +665,7 @@ struct FocusCoordinatorCardTests {
     @Test
     func concurrentSendCallsSenderOnce() async throws {
         let store = try FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-card-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-card")
         let sender = GatedPromptSender()
         let c = FocusCoordinator(store: store, defaults: defaults, launcher: RecordingLauncher(), promptSender: sender, gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         c.settings.autoBindNewSessions = false

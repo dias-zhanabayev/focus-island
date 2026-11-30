@@ -10,7 +10,7 @@ struct FocusCoordinatorSpanTests {
 
     func make(store: FocusStore? = nil, start: Bool = true) throws -> (FocusCoordinator, FocusStore) {
         let store = try store ?? FocusStore.inMemory()
-        let defaults = UserDefaults(suiteName: "focus-span-\(UUID().uuidString)")!
+        let defaults = UserDefaults.focusTest("focus-span")
         let coordinator = FocusCoordinator(store: store, defaults: defaults, launcher: RecordingLauncher(), gitDiff: StubGitDiff(files: []), clipboard: { _ in }, runBackfill: false)
         coordinator.settings.autoBindNewSessions = false
         coordinator.settings.dayStartEnabled = false
