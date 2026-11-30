@@ -4,7 +4,6 @@ import SwiftUI
 
 struct SessionHubView: View {
     @Bindable var focus: FocusCoordinator
-    var openSettings: (() -> Void)?
     var listOnly = false
     @State private var chosenMinutes: Int?
     @State private var showsAllSessions = false
@@ -439,18 +438,6 @@ struct SessionHubView: View {
                 NotificationCenter.default.post(name: .focusOpenBoard, object: nil, userInfo: Self.boardUserInfo)
             }
             .buttonStyle(FocusButtonStyle(kind: .secondary, height: 28))
-            Button {
-                openSettings?()
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(FocusStyle.tagText)
-                    .frame(width: 28, height: 28)
-                    .background(RoundedRectangle(cornerRadius: FocusStyle.buttonRadius).fill(Color.white.opacity(0.08)))
-                    .contentShape(RoundedRectangle(cornerRadius: FocusStyle.buttonRadius))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Настройки")
         }
     }
 

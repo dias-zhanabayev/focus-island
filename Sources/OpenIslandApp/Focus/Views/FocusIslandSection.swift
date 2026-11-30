@@ -15,7 +15,6 @@ struct FocusSectionHeightKey: PreferenceKey {
 struct FocusIslandSection: View {
     @Bindable var focus: FocusCoordinator
     var installHooks: (() -> Void)?
-    var openSettings: (() -> Void)?
     var horizontalInset: CGFloat = 20
 
     var body: some View {
@@ -29,7 +28,7 @@ struct FocusIslandSection: View {
             if let card = focus.card, Self.showsCardView(card) {
                 cardView(card)
                 if Self.showsSessionList(under: card) {
-                    SessionHubView(focus: focus, openSettings: openSettings, listOnly: true)
+                    SessionHubView(focus: focus, listOnly: true)
                         .padding(.top, 8)
                         .id(card.pomodoroID)
                 }
@@ -38,7 +37,7 @@ struct FocusIslandSection: View {
                 BindingCard(focus: focus, sessionID: sessionID).id(sessionID)
             }
             if !Self.showsCardView(focus.card) {
-                SessionHubView(focus: focus, openSettings: openSettings)
+                SessionHubView(focus: focus)
             }
         }
         .padding(.horizontal, horizontalInset)

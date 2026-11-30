@@ -472,7 +472,6 @@ struct IslandPanelView: View {
         FocusIslandSection(
             focus: model.focus,
             installHooks: model.installClaudeHooks,
-            openSettings: { model.showSettings() },
             horizontalInset: sessionListSideInset
         )
     }
