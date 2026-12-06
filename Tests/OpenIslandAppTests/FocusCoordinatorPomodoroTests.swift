@@ -27,6 +27,7 @@ struct FocusCoordinatorPomodoroTests {
         coordinator.settings.autoBindNewSessions = false
         coordinator.settings.dayStartEnabled = false
         coordinator.settings.autoBreakEnabled = false
+        coordinator.settings.autoFocusEnabled = false
         let box = Box()
         coordinator.jumpToSession = { box.jumps.append($0) }
         coordinator.presentCard = { box.presented += 1 }

@@ -51,6 +51,7 @@ public struct FocusSettings: Codable, Equatable, Sendable {
     public var dayStartEnabled: Bool = true
     public var autoBindNewSessions: Bool = true
     public var autoBreakEnabled: Bool = true
+    public var autoFocusEnabled: Bool = true
     public var breakSoundEnabled: Bool = true
     public var pomodoroFocusMinutes: Int = 50
     public var pomodoroBreakMinutes: Int = 10
@@ -81,6 +82,7 @@ public struct FocusSettings: Codable, Equatable, Sendable {
         autoBindNewSessions = try container.decodeIfPresent(Bool.self, forKey: .autoBindNewSessions) ?? defaults.autoBindNewSessions
         autoBreakEnabled = try container.decodeIfPresent(Bool.self, forKey: .autoBreakEnabled) ?? defaults.autoBreakEnabled
         breakSoundEnabled = try container.decodeIfPresent(Bool.self, forKey: .breakSoundEnabled) ?? defaults.breakSoundEnabled
+        autoFocusEnabled = try container.decodeIfPresent(Bool.self, forKey: .autoFocusEnabled) ?? defaults.autoFocusEnabled
         let focus = try container.decodeIfPresent(Int.self, forKey: .pomodoroFocusMinutes) ?? defaults.pomodoroFocusMinutes
         pomodoroFocusMinutes = min(Self.pomodoroFocusRange.upperBound, max(Self.pomodoroFocusRange.lowerBound, focus))
         let pause = try container.decodeIfPresent(Int.self, forKey: .pomodoroBreakMinutes) ?? defaults.pomodoroBreakMinutes
@@ -113,6 +115,7 @@ public struct FocusSettings: Codable, Equatable, Sendable {
         case autoBindNewSessions
         case autoBreakEnabled
         case breakSoundEnabled
+        case autoFocusEnabled
         case pomodoroFocusMinutes
         case pomodoroBreakMinutes
         case pomodoroCycle

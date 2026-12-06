@@ -1695,8 +1695,29 @@ final class FocusCoordinator {
         activePomodoro = nil
         refreshPomodoroSnapshot(now: now)
         refreshTodaySummary(now: now, force: true)
+        if shouldAutoResumeFocus(after: finished, expiredAt: PomodoroClock.expiryDate(active), now: now),
+           startPomodoro(taskID: finished.taskId, minutes: PomodoroFormat.clampFocus(settings.pomodoroFocusMinutes), now: now) {
+            if settings.breakSoundEnabled {
+                playSound(Self.breakSoundName)
+            }
+            return
+        }
         pendingPomodoroCard = Self.endCard(for: finished)
         presentPendingPomodoroCard(now: now)
+    }
+
+    private func shouldAutoResumeFocus(after finished: Pomodoro, expiredAt: Date, now: Date) -> Bool {
+        guard settings.autoFocusEnabled, finished.phase == .break,
+              now.timeIntervalSince(expiredAt) < Self.breakCountdownFreshness else { return false }
+        let completed: Int
+        if let taskID = finished.taskId {
+            guard let task = board.task(id: taskID), task.boardColumn != .done else { return false }
+            completed = (try? pomodoroStore.completedFocusCount(taskID: taskID, day: finished.startedAt, startedBefore: finished.startedAt)) ?? 0
+        } else {
+            completed = (try? pomodoroStore.completedFocusCount(day: finished.startedAt)) ?? 0
+        }
+        let cycle = settings.pomodoroCycle
+        return completed > 0 && cycle > 0 && completed % cycle != 0
     }
 
     private static func endCard(for pomodoro: Pomodoro) -> FocusCard {
