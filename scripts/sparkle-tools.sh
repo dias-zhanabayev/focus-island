@@ -3,7 +3,8 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
-version="$(python3 -c 'import json,sys; pins=json.load(open(sys.argv[1]))["pins"]; print(next(p["state"]["version"] for p in pins if p["identity"]=="sparkle"))' "$repo_root/Package.resolved")"
+version="$(sed -n 's|.*sparkle-project/Sparkle", exact: "\([0-9.]*\)".*|\1|p' "$repo_root/Package.swift")"
+[[ -n "$version" ]] || { echo "Sparkle must be pinned with exact: in Package.swift" >&2; exit 1; }
 tools_dir="$repo_root/.build/sparkle-tools/$version"
 
 if [[ ! -x "$tools_dir/bin/generate_appcast" ]]; then
