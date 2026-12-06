@@ -15,6 +15,9 @@ final class OpenIslandAppDelegate: NSObject, NSApplicationDelegate {
         ProcessInfo.processInfo.disableSuddenTermination()
         NSApp.setActivationPolicy(model.showDockIcon ? .regular : .accessory)
         harnessRuntimeMonitor.recordMilestone("applicationDidFinishLaunching")
+        if harnessLaunchConfiguration.scenario == nil {
+            AppUpdater.shared.start()
+        }
 
         DispatchQueue.main.async { [self] in
             harnessRuntimeMonitor.recordMilestone("bootstrapStarted")

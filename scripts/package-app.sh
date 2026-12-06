@@ -18,6 +18,8 @@ zip_path="${OPEN_ISLAND_ZIP_PATH:-$package_root/$app_name.zip}"
 dmg_path="${OPEN_ISLAND_DMG_PATH:-$package_root/$app_name.dmg}"
 signing_identity="${OPEN_ISLAND_SIGN_IDENTITY:-}"
 notary_profile="${OPEN_ISLAND_NOTARY_PROFILE:-}"
+feed_url="${OPEN_ISLAND_FEED_URL:-https://github.com/dias-zhanabayev/focus-island/releases/latest/download/appcast.xml}"
+sparkle_public_key="6BMuMLqtovxSwKMW11OOpoGlZcK/lETdELWLjVauXi0="
 
 brand_script="$repo_root/scripts/generate_brand_icons.py"
 dmg_bg_script="$repo_root/scripts/generate_dmg_background.py"
@@ -78,6 +80,8 @@ cp "$app_binary" "$bundle_dir/Contents/MacOS/OpenIslandApp"
 cp "$hooks_binary" "$bundle_dir/Contents/Helpers/OpenIslandHooks"
 cp "$setup_binary" "$bundle_dir/Contents/Helpers/OpenIslandSetup"
 cp "$brand_icon" "$bundle_dir/Contents/Resources/OpenIsland.icns"
+mkdir -p "$bundle_dir/Contents/Frameworks"
+ditto "$build_bin_dir/Sparkle.framework" "$bundle_dir/Contents/Frameworks/Sparkle.framework"
 
 # Copy SPM resource bundle into Contents/Resources/ so the .app root stays
 # clean for code signing (no unsealed contents). Our custom
@@ -127,6 +131,19 @@ cat > "$bundle_dir/Contents/Info.plist" <<EOF
     <true/>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>ru</string>
+        <string>en</string>
+    </array>
+    <key>SUFeedURL</key>
+    <string>$feed_url</string>
+    <key>SUPublicEDKey</key>
+    <string>$sparkle_public_key</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUScheduledCheckInterval</key>
+    <integer>86400</integer>
 </dict>
 </plist>
 EOF
@@ -141,6 +158,7 @@ for required in \
     "Contents/Helpers/OpenIslandSetup" \
     "Contents/Resources/OpenIsland.icns" \
     "Contents/Resources/OpenIsland_OpenIslandApp.bundle" \
+    "Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle" \
 ; do
     if [[ ! -e "$bundle_dir/$required" ]]; then
         echo "ERROR: missing required file: $required" >&2
@@ -167,7 +185,8 @@ if [[ -x "$smoke_binary" ]]; then
     OPEN_ISLAND_HARNESS_START_BRIDGE=false "$smoke_binary" &
     smoke_pid=$!
     sleep 3
-    if kill -0 "$smoke_pid" 2>/dev/null; then
+    smoke_state="$(ps -o stat= -p "$smoke_pid" 2>/dev/null || true)"
+    if [[ -n "$smoke_state" && "$smoke_state" != Z* ]]; then
         kill "$smoke_pid" 2>/dev/null || true
         wait "$smoke_pid" 2>/dev/null || true
         echo "Smoke test passed — app launched successfully outside repo."
@@ -184,7 +203,18 @@ else
 fi
 
 if [[ -n "$signing_identity" ]]; then
-    # Sign nested code objects inside-out: helpers → app.
+    # Sign nested code objects inside-out: Sparkle → helpers → app.
+    sparkle_dir="$bundle_dir/Contents/Frameworks/Sparkle.framework/Versions/B"
+    codesign --force --options runtime --timestamp --sign "$signing_identity" \
+        "$sparkle_dir/XPCServices/Installer.xpc"
+    codesign --force --options runtime --timestamp --sign "$signing_identity" --preserve-metadata=entitlements \
+        "$sparkle_dir/XPCServices/Downloader.xpc"
+    codesign --force --options runtime --timestamp --sign "$signing_identity" \
+        "$sparkle_dir/Autoupdate"
+    codesign --force --options runtime --timestamp --sign "$signing_identity" \
+        "$sparkle_dir/Updater.app"
+    codesign --force --options runtime --timestamp --sign "$signing_identity" \
+        "$bundle_dir/Contents/Frameworks/Sparkle.framework"
 
     codesign --force --options runtime --timestamp --sign "$signing_identity" \
         "$bundle_dir/Contents/Helpers/OpenIslandHooks"
@@ -201,6 +231,7 @@ if [[ -n "$signing_identity" ]]; then
 
     codesign --verify --deep --strict --verbose=2 "$bundle_dir"
 else
+    codesign --force --deep --sign - "$bundle_dir/Contents/Frameworks/Sparkle.framework" 2>/dev/null || true
     codesign --force --sign - "$bundle_dir/Contents/Helpers/OpenIslandHooks" 2>/dev/null || true
     codesign --force --sign - "$bundle_dir/Contents/Helpers/OpenIslandSetup" 2>/dev/null || true
     codesign --force --sign - "$bundle_dir" 2>/dev/null || true

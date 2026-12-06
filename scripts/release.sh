@@ -38,6 +38,11 @@ body_path="$(mktemp)"
 tail -n +2 "$notes_path" > "$body_path"
 trap 'rm -f "$body_path"' EXIT
 
+if ! "$(zsh scripts/sparkle-tools.sh)/generate_keys" -p >/dev/null 2>&1; then
+    echo "Sparkle signing key not found in the keychain — updates could not be signed." >&2
+    exit 1
+fi
+
 zsh scripts/test-clt.sh
 
 OPEN_ISLAND_UNIVERSAL=true \
@@ -45,12 +50,26 @@ OPEN_ISLAND_VERSION="$version" \
 OPEN_ISLAND_SIGN_IDENTITY="$sign_identity" \
     zsh scripts/package-app.sh
 
+appcast_dir="$package_root/appcast"
+rm -rf "$appcast_dir"
+mkdir -p "$appcast_dir"
+cp "$package_root/$app_name.zip" "$appcast_dir/Focus.Island.zip"
+sed -n '/^## Что нового/,$p' "$notes_path" > "$appcast_dir/Focus.Island.md"
+"$(zsh scripts/sparkle-tools.sh)/generate_appcast" \
+    --download-url-prefix "https://github.com/dias-zhanabayev/focus-island/releases/download/$tag/" \
+    --full-release-notes-url "https://github.com/dias-zhanabayev/focus-island/releases/tag/$tag" \
+    --link "https://github.com/dias-zhanabayev/focus-island" \
+    --embed-release-notes \
+    -o "$appcast_dir/appcast.xml" \
+    "$appcast_dir"
+
 git tag -a "$tag" -m "$title"
 git push origin "$tag"
 
 gh release create "$tag" \
     "$package_root/$app_name.dmg" \
     "$package_root/$app_name.zip" \
+    "$appcast_dir/appcast.xml" \
     --title "$title" \
     --notes-file "$body_path" \
     --verify-tag

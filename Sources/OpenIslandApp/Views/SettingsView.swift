@@ -350,6 +350,17 @@ struct AboutSettingsPane: View {
 
             Form {
                 Section {
+                    if AppUpdater.shared.isAvailable {
+                        aboutActionRow(
+                            title: lang.t("settings.about.checkForUpdates"),
+                            systemImage: "arrow.down.circle",
+                            tint: primaryInk,
+                            action: {
+                                AppUpdater.shared.checkForUpdates()
+                            }
+                        )
+                        .accessibilityIdentifier("settings.about.checkForUpdates")
+                    }
                     aboutActionRow(
                         title: lang.t("settings.about.quitApp"),
                         systemImage: "rectangle.portrait.and.arrow.right",

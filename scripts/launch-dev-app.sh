@@ -59,6 +59,10 @@ command cp "$setup_binary" "$bundle_dir/Contents/Helpers/OpenIslandSetup"
 command cp "$brand_icon" "$bundle_dir/Contents/Resources/OpenIsland.icns"
 chmod +x "$bundle_binary" "$bundle_dir/Contents/Helpers/OpenIslandHooks" "$bundle_dir/Contents/Helpers/OpenIslandSetup"
 
+mkdir -p "$bundle_dir/Contents/Frameworks"
+rm -rf "$bundle_dir/Contents/Frameworks/Sparkle.framework"
+ditto "$build_root/Sparkle.framework" "$bundle_dir/Contents/Frameworks/Sparkle.framework"
+
 # Copy SPM resource bundle to .app root — SPM's generated Bundle.module accessor
 # searches Bundle.main.bundleURL (the .app root), NOT Contents/Resources/.
 resource_bundle="$build_root/OpenIsland_OpenIslandApp.bundle"

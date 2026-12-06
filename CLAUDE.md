@@ -60,7 +60,8 @@ The project is past MVP and welcomes new ideas and creative directions, but the 
 
 ## Release
 
-- Local, from a clean `main` equal to `origin/main`: `zsh scripts/release.sh X.Y.Z`. It runs tests, builds a universal DMG/ZIP signed with the local "Open Island Dev Local" identity (`scripts/setup-dev-signing.sh`), tags `vX.Y.Z`, pushes the tag and creates the GitHub Release with the DMG and ZIP. No notarization, no Sparkle.
+- Local, from a clean `main` equal to `origin/main`: `zsh scripts/release.sh X.Y.Z`. It runs tests, builds a universal DMG/ZIP signed with the local "Open Island Dev Local" identity (`scripts/setup-dev-signing.sh`), tags `vX.Y.Z`, pushes the tag and creates the GitHub Release with the DMG, ZIP and Sparkle `appcast.xml`. No notarization.
+- In-app updates: Sparkle reads `releases/latest/download/appcast.xml` daily and installs the ZIP after the user confirms. The appcast is signed with the EdDSA key in the release machine's login keychain (`zsh scripts/sparkle-tools.sh` prints the tools dir; `generate_keys -x <file>` exports a backup). Losing that key breaks updates for every installed copy. The public key lives in `scripts/package-app.sh`. The app links Sparkle with `disable-library-validation` because the local signing identity has no Team ID.
 - Notes live in `docs/releases/vX.Y.Z.md` (Russian); the first line `# Focus Island vX.Y.Z — Title` becomes the release title. Before writing them, review `git log` since the last tag.
 - Install/update for users: download `Focus.Island.dmg` from Releases and drag it to Applications (steps in `README.md`).
 - CI (`.github/workflows/ci.yml`) is manual-only (`workflow_dispatch`) to save private-repo macOS minutes; run `zsh scripts/harness.sh ci` locally.
